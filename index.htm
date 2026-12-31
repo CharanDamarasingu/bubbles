@@ -73,7 +73,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 60;
+      z-index: 5;
     }
 
     /* Smooth transitions between stages */
@@ -202,12 +202,12 @@
     <!-- STAGE 1: Interactive HTML5 Canvas Touch Moment -->
     <section id="stage1" class="w-full flex flex-col items-center transition-all duration-700">
       <div class="text-center mb-4 px-2">
-        <p class="text-[11px] uppercase tracking-[0.22em] text-rose/80 mb-1.5 font-medium">A short story in 2 orbs</p>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-rose/80 mb-1.5 font-medium">Two people. One story.</p>
         <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-cream leading-tight">
-          Drag us together
+          Finally, the same frequency.
         </h1>
         <p id="delayCounter" class="mt-2 text-sm text-cream/70 transition-colors duration-300">
-          2.5 years in class, 6 months to finally catch on...
+          A little trip through our memories — and all the ways life brought us here.
         </p>
       </div>
 
@@ -242,25 +242,25 @@
     <!-- STAGE 2: The Simultaneous Confession Reveal -->
     <section id="stage2" class="hidden w-full flex-col items-center gap-5 mt-2">
       <!-- Heartfelt Message Card -->
-      <div class="w-full rounded-3xl bg-nightcard/90 border border-gold/20 p-6 sm:p-8 shadow-2xl shadow-black/40 backdrop-blur-md text-center">
+      <div class="w-full rounded-3xl bg-[#171927]/88 border border-gold/25 p-6 sm:p-8 shadow-2xl shadow-black/40 backdrop-blur-md text-center">
         <p class="text-[11px] uppercase tracking-[0.24em] text-gold/85 font-medium mb-3">
-          Same Frequency · New Year 2027
+          A LITTLE TRIP THROUGH OUR MEMORIES · 2027
         </p>
         <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cream leading-snug mb-4">
-          Took me way too long to catch up.<br class="hidden sm:block" />
+          And now, a whole new year of us.<br class="hidden sm:block" />
           <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold via-rose to-gold">
-            Glad we both got enough courage to open up at the same time.
+            Finally, the same frequency.
           </span>
         </h2>
         <p class="text-sm sm:text-[15px] leading-relaxed text-cream/80 font-light max-w-md mx-auto">
-          We were in the same class for almost two and a half years, and somehow I was foolish enough not to notice you—and even after meeting a year late, it took me 6 months to realize our feelings for each other. Thank you for not giving up on me. Walking into 2027 knowing we finally opened up and confessed together is easily the best thing that ever happened to me.
+          Two and a half years in the same class. A meeting that came a year late. Six more months before I finally understood what was right in front of me. Somehow, through every missed signal and every delay, we still found our way here. I’m grateful you didn’t give up on us. And if this is how our story found its beginning, I can’t wait for everything we’ll make of the years ahead.
         </p>
       </div>
 
       <!-- Compact Playful Quick Timeline -->
       <div class="w-full rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-5">
         <p class="text-[11px] uppercase tracking-[0.2em] text-cream/50 text-center mb-3">
-          Our Unreasonably Dramatic Timeline
+          A few moments that led us here
         </p>
         <!-- Pill strip -->
         <div id="timelinePills" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-3.5">
@@ -271,38 +271,28 @@
         </div>
       </div>
 
-      <!-- Interactive Apology & New Year Coupon Card -->
-      <div id="couponCard" class="relative w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#1d1924] via-[#171828] to-[#1d1b20] border border-dashed border-gold/45 p-5 sm:p-6 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="text-left">
-            <span class="inline-block text-[10px] uppercase tracking-[0.2em] text-rose font-semibold mb-1">
-              Official Apology &amp; New Year's Promise
-            </span>
-            <p class="font-serif text-xl sm:text-2xl text-cream leading-snug">
-              I am going to love you and only you for my entire life and it's non-negotiable.
-            </p>
-            <p class="text-xs text-cream/60 mt-1">
-              Bond has been signed by me.
-            </p>
-          </div>
-          <div class="shrink-0 relative flex items-center justify-center">
-            <button
-              id="claimCouponBtn"
-              aria-label="Accept the New Year promise"
-              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-midnight bg-gold hover:bg-[#f8d493] active:scale-95 transition-all shadow-md shadow-gold/15"
-            >
-              click to accept (you have to btw)
-            </button>
-            <div
-              id="claimedStamp"
-              class="hidden px-4 py-1.5 rounded-lg border-2 border-rose text-rose font-bold text-xs tracking-[0.18em] uppercase bg-rose/10"
-            >
-              CLAIMED ✓
-            </div>
+      <!-- Final promise card -->
+      <div id="couponCard" class="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#211b29] via-[#171827] to-[#17151f] border border-gold/30 p-6 sm:p-8 shadow-2xl shadow-black/30">
+        <div class="absolute -top-16 -right-12 w-40 h-40 rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
+        <div class="relative text-center">
+          <div class="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold text-lg">♡</div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-rose/90 font-semibold mb-2">A promise for every new year</p>
+          <h3 class="font-serif text-2xl sm:text-3xl text-cream leading-tight mb-2">One heart. One person. No expiration date.</h3>
+          <p class="max-w-md mx-auto text-sm sm:text-[15px] leading-relaxed text-cream/70 font-light mb-5">
+            I may have taken my time finding my way here, but I never want to take you for granted. I choose you — in the ordinary days, the unexpected moments, and every new beginning still waiting for us.
+          </p>
+          <p class="font-serif italic text-lg text-gold/90 mb-5">Still you. Always you. ❤️</p>
+          <div class="flex justify-center">
+            <button id="claimCouponBtn" aria-label="Accept my promise" class="px-6 py-3 rounded-full text-xs sm:text-sm font-semibold text-midnight bg-gradient-to-r from-gold to-[#f7dca5] hover:brightness-105 active:scale-95 transition-all shadow-lg shadow-gold/15">Accept my promise ♥</button>
+            <div id="claimedStamp" class="hidden px-5 py-2 rounded-lg border-2 border-rose text-rose font-bold text-xs tracking-[0.18em] uppercase bg-rose/10">Promise accepted ✓</div>
           </div>
         </div>
       </div>
 
+      <p class="max-w-sm text-center font-serif italic text-base sm:text-lg text-cream/55 leading-relaxed px-4 mt-1 mb-2">
+        If I could rewind everything, I'd still want every little moment to lead me here.
+        <span class="block text-gold/80 not-italic mt-1">2027. A new chapter. Still us.</span>
+      </p>
       <!-- Replay Button -->
       <button
         id="replayBtn"
@@ -323,6 +313,8 @@
       const pCtx = popperCanvas.getContext('2d');
       let confetti = [];
       let popperAnimId = null;
+      let ambientPhotosActive = false;
+      let ambientPhotoClock = 0;
 
       const photoUrls = [
         'photos/1.jpg',
@@ -398,21 +390,68 @@
         }
       }
 
+      function startAmbientPhotos() {
+        if (!loadedPhotos.length) {
+          // Images may still be loading; retry briefly without blocking the page.
+          setTimeout(startAmbientPhotos, 700);
+          return;
+        }
+        ambientPhotosActive = true;
+        confetti = confetti.filter((item) => !item.ambient);
+        for (let i = 0; i < 9; i++) {
+          const w = 58 + Math.random() * 18;
+          const h = 72 + Math.random() * 18;
+          const life = 9000 + Math.random() * 11000;
+          const age = Math.random() * life;
+          confetti.push({
+            ambient: true, age, life,
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            vx: (Math.random() - 0.5) * 0.34,
+            vy: -0.22 - Math.random() * 0.42,
+            w, h,
+            img: loadedPhotos[Math.floor(Math.random() * loadedPhotos.length)],
+            rotation: (Math.random() - 0.5) * 0.28,
+            rotSpeed: (Math.random() - 0.5) * 0.0009,
+            alpha: 0, isPhoto: true,
+          });
+        }
+        if (!popperAnimId) popperAnimId = requestAnimationFrame(animatePoppers);
+      }
+
       function animatePoppers() {
         pCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
         for (let i = confetti.length - 1; i >= 0; i--) {
           const c = confetti[i];
-          c.vx *= c.drag;
-          c.vy = c.vy * c.drag + c.gravity;
-          c.x += c.vx;
-          c.y += c.vy;
-          c.rotation += c.rotSpeed;
-          c.alpha -= c.decay;
-
-          if (c.alpha <= 0 || c.y > window.innerHeight + 120) {
-            confetti.splice(i, 1);
-            continue;
+          if (c.ambient) {
+            c.age += 16;
+            c.x += c.vx;
+            c.y += c.vy;
+            c.rotation += c.rotSpeed;
+            const phase = c.age / c.life;
+            c.alpha = Math.min(1, phase * 5, (1 - phase) * 5) * 0.72;
+            if (c.age >= c.life || c.y < -c.h - 30) {
+              c.age = 0;
+              c.life = 9000 + Math.random() * 11000;
+              c.x = Math.random() * window.innerWidth;
+              c.y = window.innerHeight + c.h + Math.random() * 100;
+              c.vx = (Math.random() - 0.5) * 0.34;
+              c.vy = -0.22 - Math.random() * 0.42;
+              c.rotation = (Math.random() - 0.5) * 0.28;
+              c.img = loadedPhotos[Math.floor(Math.random() * loadedPhotos.length)];
+            }
+          } else {
+            c.vx *= c.drag;
+            c.vy = c.vy * c.drag + c.gravity;
+            c.x += c.vx;
+            c.y += c.vy;
+            c.rotation += c.rotSpeed;
+            c.alpha -= c.decay;
+            if (c.alpha <= 0 || c.y > window.innerHeight + 120) {
+              confetti.splice(i, 1);
+              continue;
+            }
           }
 
           pCtx.save();
@@ -444,7 +483,7 @@
           pCtx.restore();
         }
 
-        if (confetti.length > 0) {
+        if (confetti.length > 0 || ambientPhotosActive) {
           popperAnimId = requestAnimationFrame(animatePoppers);
         } else {
           popperAnimId = null;
@@ -666,7 +705,6 @@
         color: '#ff8fa3',
         glow: 'rgba(255, 143, 163, 0.55)',
         title: 'Her',
-        sub: 'Liked me from the start',
       };
 
       const orbMe = {
@@ -679,7 +717,6 @@
         color: '#a8d1ff',
         glow: 'rgba(168, 209, 255, 0.5)',
         title: 'Me',
-        sub: '2.5 yrs in class, 6-mo delay',
       };
 
       function initStars() {
@@ -810,6 +847,11 @@
         draggingOrb = null;
         autoAttract = false;
 
+        // The photo/confetti celebration belongs to the actual story reveal,
+        // not just the preview/test button.
+        firePartyPoppers();
+        startAmbientPhotos();
+
         delayCounter.textContent = 'Confessed at the same time — finally synced! ✨';
         delayCounter.className = 'mt-2 text-sm font-medium text-gold transition-colors duration-300';
         canvasHint.textContent = '';
@@ -866,7 +908,7 @@
 
         ctx.font = '400 11px Inter, sans-serif';
         ctx.fillStyle = 'rgba(253, 246, 236, 0.58)';
-        ctx.fillText(orb.sub, orb.x, orb.y + orb.r + 34);
+        if (orb.sub) ctx.fillText(orb.sub, orb.x, orb.y + orb.r + 34);
       }
 
       function animate(time) {
