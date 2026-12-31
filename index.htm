@@ -314,6 +314,7 @@
       let confetti = [];
       let popperAnimId = null;
       let ambientPhotosActive = false;
+      let ambientRetryCount = 0;
 
       const photoUrls = [
         'photos/1.jpg',
@@ -327,8 +328,9 @@
       const loadedPhotos = [];
       photoUrls.forEach((src) => {
         const img = new Image();
-        img.src = src;
         img.onload = () => loadedPhotos.push(img);
+        img.onerror = () => {};
+        img.src = src;
       });
 
       function resizePopperCanvas() {
@@ -391,7 +393,10 @@
 
       function startAmbientPhotos() {
         if (!loadedPhotos.length) {
-          setTimeout(startAmbientPhotos, 700);
+          if (ambientRetryCount < 5) {
+            ambientRetryCount += 1;
+            setTimeout(startAmbientPhotos, 700);
+          }
           return;
         }
         ambientPhotosActive = true;
@@ -515,7 +520,7 @@
       // ============================================================
       // 1. LIVE NEW YEAR 2027 COUNTDOWN + LOCK MANAGER (IST: +05:30)
       // ============================================================
-      const targetTime = new Date('2027-01-01T00:00:00+05:30').getTime();
+      const targetTime = Date.UTC(2026, 11, 31, 18, 30, 0); // 2027-01-01 00:00:00 IST
       const countdownText = document.getElementById('countdownText');
       const lockScreen = document.getElementById('lockScreen');
       const lockHours = document.getElementById('lockHours');
@@ -533,22 +538,22 @@
         isUnlocked = true;
         if (countdownTimer) clearInterval(countdownTimer);
 
-        countdownText.textContent = 'Happy New Year 2027! 🎉✨';
+        if (countdownText) countdownText.textContent = 'Happy New Year 2027! 🎉✨';
         firePartyPoppers();
 
-        lockScreen.classList.add('lock-exit');
+        if (lockScreen) lockScreen.classList.add('lock-exit');
         document.body.classList.remove('locked');
-        mainApp.classList.remove('opacity-0', 'pointer-events-none');
+        if (mainApp) mainApp.classList.remove('opacity-0', 'pointer-events-none');
 
         setTimeout(() => {
-          lockScreen.classList.add('hidden');
+          if (lockScreen) lockScreen.classList.add('hidden');
           resizeCanvas();
           resetOrbs();
         }, 720);
       }
 
       window.unlockWithPoppers = unlockWithPoppers;
-      testPoppersBtn.addEventListener('click', firePartyPoppers);
+      if (testPoppersBtn) testPoppersBtn.addEventListener('click', firePartyPoppers);
 
       function updateCountdown() {
         if (previewMode) {
@@ -556,10 +561,11 @@
           return;
         }
 
-        const now = Date.now();
-        const diff = targetTime - now;
-
+        const diff = targetTime - Date.now();
         if (diff <= 0) {
+          if (lockHours) lockHours.textContent = '00';
+          if (lockMinutes) lockMinutes.textContent = '00';
+          if (lockSeconds) lockSeconds.textContent = '00';
           unlockWithPoppers();
           return;
         }
@@ -570,21 +576,25 @@
         const remHours = Math.floor((totalSeconds % 86400) / 3600);
         const minutes = Math.floor((totalSeconds % 3600) / 60);
         const seconds = totalSeconds % 60;
-
         const pad = (n) => String(n).padStart(2, '0');
-        lockHours.textContent = pad(hours);
-        lockMinutes.textContent = pad(minutes);
-        lockSeconds.textContent = pad(seconds);
 
-        if (days > 0) {
-          countdownText.textContent = `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
-        } else {
-          countdownText.textContent = `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
+        if (lockHours) lockHours.textContent = pad(hours);
+        if (lockMinutes) lockMinutes.textContent = pad(minutes);
+        if (lockSeconds) lockSeconds.textContent = pad(seconds);
+
+        if (countdownText) {
+          countdownText.textContent = days > 0
+            ? `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`
+            : `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
         }
       }
 
       updateCountdown();
-      countdownTimer = setInterval(updateCountdown, 1000);
+      countdownTimer = setInterval(updateCountdown, 250);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateCountdown();
+      });
+      window.addEventListener('pageshow', updateCountdown);
 
       // ============================================================
       // 2. TIMELINE DATA & INTERACTION
@@ -981,4 +991,59 @@
           const cy = height / 2;
           const mergeGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 64);
           mergeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          mergeGrad.addColorStop(0.35, 'rgba(245, 20
+          mergeGrad.addColorStop(0.35, 'rgba(245, 201, 122, 0.65)');
+          mergeGrad.addColorStop(0.65, 'rgba(255, 143, 163, 0.25)');
+          mergeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = mergeGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 64, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * 0.06 + 1.5;
+          sw.alpha *= 0.94;
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = sw.alpha;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          if (sw.alpha < 0.02) shockwaves.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.97;
+          p.vy *= 0.97;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = function () {
+        resizePopperCanvas();
+        resizeCanvas();
+        resetOrbs();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
