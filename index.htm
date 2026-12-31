@@ -139,6 +139,9 @@
 </head>
 <body class="bg-ambient locked min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
 
+  <!-- Background Music Element (upload audio/bgm.mp3 to your repo) -->
+  <audio id="bgmAudio" src="audio/bgm.mp3" loop preload="metadata"></audio>
+
   <!-- Full-screen Party Popper + Polaroid Photo Overlay -->
   <canvas id="popperCanvas"></canvas>
 
@@ -183,8 +186,8 @@
     </div>
   </div>
 
-  <!-- 1. Live New Year 2027 Countdown Header Pill -->
-  <header class="w-full max-w-xl flex flex-col items-center mb-5 sm:mb-7 z-10">
+  <!-- 1. Live New Year 2027 Countdown Header Pill + BGM Toggle -->
+  <header class="w-full max-w-xl flex flex-wrap items-center justify-center gap-2.5 mb-5 sm:mb-7 z-10">
     <div id="countdownPill" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-gold/25 backdrop-blur-md shadow-lg shadow-black/20">
       <span class="relative flex h-2 w-2">
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
@@ -194,6 +197,16 @@
         Loading 2027 countdown...
       </span>
     </div>
+
+    <button
+      id="bgmToggleBtn"
+      type="button"
+      aria-pressed="false"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-cream/85 hover:border-gold/40 hover:text-gold transition-all"
+    >
+      <span id="bgmIcon">♪</span>
+      <span id="bgmLabel">Play BGM</span>
+    </button>
   </header>
 
   <!-- Main Content Container -->
@@ -231,6 +244,17 @@
         </button>
       </div>
     </section>
+
+    <!-- Repeatable Party Popper & Polaroid Shower Button (visible across stages) -->
+    <div id="popperToolbar" class="w-full flex justify-center mt-4 mb-2">
+      <button
+        id="showerPoppersBtn"
+        type="button"
+        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-midnight bg-gradient-to-r from-gold to-rose shadow-lg shadow-rose/20 hover:brightness-105 active:scale-95 transition-all"
+      >
+        Shower photos &amp; poppers 🎉
+      </button>
+    </div>
 
     <!-- STAGE 2: The Simultaneous Confession Reveal -->
     <section id="stage2" class="hidden w-full flex-col items-center gap-5 mt-2">
@@ -289,29 +313,59 @@
       <!-- Replay Button -->
       <button
         id="replayBtn"
-        class="mt-1 mb-2 px-4 py-2 rounded-full text-xs text-cream/55 hover:text-gold border border-transparent hover:border-gold/25 transition-all"
+        class="mt-1 mb-4 px-4 py-2 rounded-full text-xs text-cream/55 hover:text-gold border border-transparent hover:border-gold/25 transition-all"
       >
         ↻ Replay the collision
       </button>
     </section>
-
-    <!-- Repeatable Party Popper + Photos Toolbar (visible on both stages once unlocked) -->
-    <div id="popperToolbar" class="w-full flex justify-center mt-4 mb-4">
-      <button
-        id="showerPoppersBtn"
-        type="button"
-        class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-midnight bg-gradient-to-r from-gold to-rose shadow-lg shadow-rose/20 hover:brightness-105 active:scale-95 transition-all"
-      >
-        Shower photos &amp; poppers 🎉
-      </button>
-    </div>
 
   </main>
 
   <script>
     (function () {
       // ============================================================
-      // 0. PARTY POPPER CONFETTI + 7 POLAROID PHOTOS ENGINE
+      // 0A. BACKGROUND MUSIC CONTROLLER (audio/bgm.mp3)
+      // ============================================================
+      const bgmAudio = document.getElementById('bgmAudio');
+      const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+      const bgmIcon = document.getElementById('bgmIcon');
+      const bgmLabel = document.getElementById('bgmLabel');
+      if (bgmAudio) bgmAudio.volume = 0.35;
+
+      function syncBgmUi() {
+        const playing = Boolean(bgmAudio && !bgmAudio.paused);
+        if (bgmToggleBtn) bgmToggleBtn.setAttribute('aria-pressed', String(playing));
+        if (bgmIcon) bgmIcon.textContent = playing ? '❚❚' : '♪';
+        if (bgmLabel) bgmLabel.textContent = playing ? 'BGM On' : 'Play BGM';
+      }
+
+      async function toggleBgm(forcePlay) {
+        if (!bgmAudio) return;
+        try {
+          if (forcePlay === true || bgmAudio.paused) {
+            await bgmAudio.play();
+          } else {
+            bgmAudio.pause();
+          }
+        } catch (_) {
+          // Ignore autoplay/missing-file rejection until user interacts
+        }
+        syncBgmUi();
+      }
+
+      if (bgmToggleBtn) {
+        bgmToggleBtn.addEventListener('click', () => toggleBgm());
+      }
+      if (bgmAudio) {
+        bgmAudio.addEventListener('play', syncBgmUi);
+        bgmAudio.addEventListener('pause', syncBgmUi);
+        bgmAudio.addEventListener('error', () => {
+          if (bgmLabel) bgmLabel.textContent = 'No BGM';
+        });
+      }
+
+      // ============================================================
+      // 0B. PARTY POPPER CONFETTI + 7 POLAROID PHOTOS ENGINE
       // ============================================================
       const popperCanvas = document.getElementById('popperCanvas');
       const pCtx = popperCanvas.getContext('2d');
@@ -510,14 +564,12 @@
           secondWaveTimeout = null;
         }
 
-        // Wave 1: dual poppers + 4 Polaroids
         spawnPopperBurst(0, h * 0.92, -Math.PI * 0.32, 65);
         spawnPopperBurst(w, h * 0.92, -Math.PI * 0.68, 65);
         spawnPhotoBurst(0, h * 0.88, -Math.PI * 0.34, 2, photoCursor);
         spawnPhotoBurst(w, h * 0.88, -Math.PI * 0.66, 2, photoCursor + 2);
         photoCursor = (photoCursor + 4) % Math.max(1, photoUrls.length);
 
-        // Wave 2: follow-up burst + remaining Polaroids
         secondWaveTimeout = setTimeout(() => {
           spawnPopperBurst(w * 0.12, h * 0.95, -Math.PI * 0.38, 40);
           spawnPopperBurst(w * 0.88, h * 0.95, -Math.PI * 0.62, 40);
@@ -528,6 +580,15 @@
         }, 420);
 
         if (!popperAnimId) popperAnimId = requestAnimationFrame(animatePoppers);
+      }
+
+      const showerPoppersBtn = document.getElementById('showerPoppersBtn');
+      if (showerPoppersBtn) {
+        showerPoppersBtn.addEventListener('click', () => {
+          firePartyPoppers();
+          if (!ambientPhotosActive) startAmbientPhotos();
+          toggleBgm(true);
+        });
       }
 
       window.addEventListener('resize', resizePopperCanvas);
@@ -542,7 +603,6 @@
       const lockMinutes = document.getElementById('lockMinutes');
       const lockSeconds = document.getElementById('lockSeconds');
       const mainApp = document.getElementById('mainApp');
-      const showerPoppersBtn = document.getElementById('showerPoppersBtn');
 
       const previewMode = new URLSearchParams(window.location.search).get('preview') === '1';
       let isUnlocked = false;
@@ -555,6 +615,7 @@
 
         if (countdownText) countdownText.textContent = 'Happy New Year 2027! 🎉✨';
         firePartyPoppers();
+        toggleBgm(true);
 
         if (lockScreen) lockScreen.classList.add('lock-exit');
         document.body.classList.remove('locked');
@@ -568,12 +629,6 @@
       }
 
       window.unlockWithPoppers = unlockWithPoppers;
-      if (showerPoppersBtn) {
-        showerPoppersBtn.addEventListener('click', () => {
-          firePartyPoppers();
-          if (!ambientPhotosActive) startAmbientPhotos();
-        });
-      }
 
       function updateCountdown() {
         if (previewMode) {
@@ -881,6 +936,7 @@
 
         firePartyPoppers();
         startAmbientPhotos();
+        toggleBgm(true);
 
         delayCounter.textContent = 'Confessed at the same time — finally synced! ✨';
         delayCounter.className = 'mt-2 text-sm font-medium text-gold transition-colors duration-300';
