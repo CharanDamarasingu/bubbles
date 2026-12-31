@@ -137,15 +137,15 @@
     }
   </style>
 </head>
-<body class="bg-ambient locked min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
+<body class="bg-ambient min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
 
   <!-- Full-screen Party Popper + Polaroid Photo Overlay -->
   <canvas id="popperCanvas"></canvas>
 
-  <!-- LOCK SCREEN OVERLAY (Blocks everything until 12:00 AM IST, Jan 1, 2027) -->
+  <!-- LOCK SCREEN OVERLAY (Temporarily bypassed for previewing) -->
   <div
     id="lockScreen"
-    class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center bg-midnight/95 backdrop-blur-xl transition-all duration-700"
+    class="hidden fixed inset-0 z-50 flex-col items-center justify-center px-6 text-center bg-midnight/95 backdrop-blur-xl transition-all duration-700"
   >
     <div class="w-full max-w-md rounded-3xl bg-nightcard/90 border border-gold/25 p-8 sm:p-10 shadow-2xl shadow-black/60">
       <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gold/10 border border-gold/30 text-gold text-xl mb-5">
@@ -197,7 +197,7 @@
   </header>
 
   <!-- Main Content Container -->
-  <main id="mainApp" class="w-full max-w-xl flex flex-col items-center relative z-10 opacity-0 transition-opacity duration-700 pointer-events-none">
+  <main id="mainApp" class="w-full max-w-xl flex flex-col items-center relative z-10 transition-opacity duration-700">
 
     <!-- STAGE 1: Interactive HTML5 Canvas Touch Moment -->
     <section id="stage1" class="w-full flex flex-col items-center transition-all duration-700">
@@ -222,12 +222,19 @@
       </div>
 
       <!-- Gentle fallback / quick button -->
-      <div class="mt-5 flex items-center justify-center">
+      <div class="mt-5 flex items-center justify-center gap-3">
         <button
           id="bringTogetherBtn"
           class="px-5 py-2.5 rounded-full text-sm font-medium text-midnight bg-gradient-to-r from-gold to-rose shadow-lg shadow-rose/20 hover:brightness-105 active:scale-95 transition-all"
         >
           Bring us together →
+        </button>
+        <button
+          id="testPoppersBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-full text-xs font-medium text-cream/85 bg-white/10 border border-white/15 hover:bg-white/15 active:scale-95 transition-all"
+        >
+          Test poppers 🎉
         </button>
       </div>
     </section>
@@ -317,8 +324,6 @@
       let confetti = [];
       let popperAnimId = null;
 
-      // Upload your 7 photos into a "photos" folder in your repo
-      // (or remove "photos/" if you put them right next to index.html)
       const photoUrls = [
         'photos/1.jpg',
         'photos/2.jpg',
@@ -379,15 +384,15 @@
             y: originY,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            gravity: 0.12 + Math.random() * 0.05, // Lighter float so she can see them
+            gravity: 0.12 + Math.random() * 0.05,
             drag: 0.986,
-            w: 56 + Math.random() * 14, // Polaroid frame width
-            h: 68 + Math.random() * 14, // Polaroid frame height (extra bottom chin)
+            w: 56 + Math.random() * 14,
+            h: 68 + Math.random() * 14,
             img: loadedPhotos[(startIndex + i) % loadedPhotos.length],
             rotation: (Math.random() - 0.5) * 0.35,
-            rotSpeed: (Math.random() - 0.5) * 0.032, // Gentle wobble
+            rotSpeed: (Math.random() - 0.5) * 0.032,
             alpha: 1,
-            decay: 0.0024, // Stays on screen longer
+            decay: 0.0024,
             isPhoto: true,
           });
         }
@@ -416,14 +421,12 @@
           pCtx.rotate(c.rotation);
 
           if (c.isPhoto) {
-            // Crisp white Polaroid frame
             pCtx.fillStyle = '#fdf6ec';
             pCtx.shadowColor = 'rgba(0, 0, 0, 0.38)';
             pCtx.shadowBlur = 12;
             pCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
             pCtx.shadowBlur = 0;
 
-            // Image inside the frame
             const pad = 4;
             const innerW = c.w - pad * 2;
             const innerH = c.h - pad * 4;
@@ -454,13 +457,11 @@
         const w = window.innerWidth;
         const h = window.innerHeight;
 
-        // First wave: confetti + first 4 Polaroid photos from left/right poppers
         spawnPopperBurst(0, h * 0.92, -Math.PI * 0.32, 65);
         spawnPopperBurst(w, h * 0.92, -Math.PI * 0.68, 65);
         spawnPhotoBurst(0, h * 0.88, -Math.PI * 0.34, 2, 0);
         spawnPhotoBurst(w, h * 0.88, -Math.PI * 0.66, 2, 2);
 
-        // Second wave: follow-up confetti + remaining 3 Polaroid photos
         setTimeout(() => {
           spawnPopperBurst(w * 0.12, h * 0.95, -Math.PI * 0.38, 40);
           spawnPopperBurst(w * 0.88, h * 0.95, -Math.PI * 0.62, 40);
@@ -475,7 +476,7 @@
       window.addEventListener('resize', resizePopperCanvas);
 
       // ============================================================
-      // 1. LIVE NEW YEAR 2027 COUNTDOWN + LOCK MANAGER (IST: +05:30)
+      // 1. LIVE NEW YEAR 2027 COUNTDOWN + TEMP PREVIEW UNLOCK
       // ============================================================
       const targetTime = new Date('2027-01-01T00:00:00+05:30').getTime();
       const countdownText = document.getElementById('countdownText');
@@ -484,17 +485,18 @@
       const lockMinutes = document.getElementById('lockMinutes');
       const lockSeconds = document.getElementById('lockSeconds');
       const mainApp = document.getElementById('mainApp');
+      const testPoppersBtn = document.getElementById('testPoppersBtn');
 
-      const previewMode = new URLSearchParams(window.location.search).get('preview') === '1';
-      let isUnlocked = false;
+      // Flip back to false before midnight to re-enable the lock
+      const previewMode = true;
+      let isUnlocked = previewMode;
       let countdownTimer = null;
 
       function unlockWithPoppers() {
-        if (isUnlocked) return;
         isUnlocked = true;
         if (countdownTimer) clearInterval(countdownTimer);
 
-        countdownText.textContent = 'Happy New Year 2027! 🎉✨';
+        countdownText.textContent = 'Preview Mode Unlocked · 2027 ✨';
         firePartyPoppers();
 
         lockScreen.classList.add('lock-exit');
@@ -508,22 +510,12 @@
         }, 720);
       }
 
-      // Preview helper: append ?preview=1 to the URL or run window.unlockWithPoppers() in console
       window.unlockWithPoppers = unlockWithPoppers;
+      testPoppersBtn.addEventListener('click', firePartyPoppers);
 
       function updateCountdown() {
-        if (previewMode) {
-          unlockWithPoppers();
-          return;
-        }
-
         const now = Date.now();
-        const diff = targetTime - now;
-
-        if (diff <= 0) {
-          unlockWithPoppers();
-          return;
-        }
+        const diff = Math.max(0, targetTime - now);
 
         const totalSeconds = Math.floor(diff / 1000);
         const days = Math.floor(totalSeconds / 86400);
@@ -533,15 +525,20 @@
         const seconds = totalSeconds % 60;
 
         const pad = (n) => String(n).padStart(2, '0');
-
         lockHours.textContent = pad(hours);
         lockMinutes.textContent = pad(minutes);
         lockSeconds.textContent = pad(seconds);
 
-        if (days > 0) {
-          countdownText.textContent = `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
-        } else {
-          countdownText.textContent = `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
+        if (previewMode) {
+          const timeLabel = days > 0
+            ? `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s`
+            : `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+          countdownText.textContent = `Preview (Unlocked) · ${timeLabel} to 2027`;
+          return;
+        }
+
+        if (diff <= 0) {
+          unlockWithPoppers();
         }
       }
 
