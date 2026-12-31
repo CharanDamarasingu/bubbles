@@ -40,6 +40,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+
     /* Subtle ambient background glow */
     .bg-ambient {
       background:
@@ -61,6 +66,16 @@
       cursor: grabbing;
     }
 
+    /* Fullscreen Party Popper Canvas */
+    #popperCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
     /* Smooth transitions between stages */
     .fade-in-up {
       animation: fadeInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -75,6 +90,13 @@
         opacity: 1;
         transform: translateY(0) scale(1);
       }
+    }
+
+    /* Lock screen fade out */
+    .lock-exit {
+      opacity: 0 !important;
+      transform: scale(1.04);
+      pointer-events: none !important;
     }
 
     /* Coupon stamp animation */
@@ -115,7 +137,51 @@
     }
   </style>
 </head>
-<body class="bg-ambient min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
+<body class="bg-ambient locked min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
+
+  <!-- Full-screen Party Popper Confetti Overlay -->
+  <canvas id="popperCanvas"></canvas>
+
+  <!-- LOCK SCREEN OVERLAY (Blocks everything until 12:00 AM IST, Jan 1, 2027) -->
+  <div
+    id="lockScreen"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center bg-midnight/95 backdrop-blur-xl transition-all duration-700"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-nightcard/90 border border-gold/25 p-8 sm:p-10 shadow-2xl shadow-black/60">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gold/10 border border-gold/30 text-gold text-xl mb-5">
+        🔒
+      </div>
+      <p class="text-[11px] uppercase tracking-[0.26em] text-rose/85 font-medium mb-2">
+        Sealed until midnight
+      </p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-cream leading-tight mb-3">
+        Patience, almost 2027.
+      </h1>
+      <p class="text-xs sm:text-sm text-cream/65 leading-relaxed mb-7">
+        This unlocks the exact second the clock strikes 12:00 AM IST. Don't go anywhere.
+      </p>
+
+      <!-- Big Countdown Boxes -->
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="rounded-2xl bg-midnight/80 border border-white/10 py-3.5 px-2">
+          <div id="lockHours" class="font-serif text-3xl sm:text-4xl font-semibold text-gold tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-cream/45 mt-0.5">Hours</div>
+        </div>
+        <div class="rounded-2xl bg-midnight/80 border border-white/10 py-3.5 px-2">
+          <div id="lockMinutes" class="font-serif text-3xl sm:text-4xl font-semibold text-gold tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-cream/45 mt-0.5">Mins</div>
+        </div>
+        <div class="rounded-2xl bg-midnight/80 border border-white/10 py-3.5 px-2">
+          <div id="lockSeconds" class="font-serif text-3xl sm:text-4xl font-semibold text-rose tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-[0.18em] text-cream/45 mt-0.5">Secs</div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-cream/40 tracking-wide">
+        Unlocks automatically with a surprise ✨
+      </p>
+    </div>
+  </div>
 
   <!-- 1. Live New Year 2027 Countdown Header Pill -->
   <header class="w-full max-w-xl flex flex-col items-center mb-5 sm:mb-7 z-10">
@@ -131,7 +197,7 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="w-full max-w-xl flex flex-col items-center relative z-10">
+  <main id="mainApp" class="w-full max-w-xl flex flex-col items-center relative z-10 opacity-0 transition-opacity duration-700 pointer-events-none">
 
     <!-- STAGE 1: Interactive HTML5 Canvas Touch Moment -->
     <section id="stage1" class="w-full flex flex-col items-center transition-all duration-700">
@@ -244,36 +310,180 @@
   <script>
     (function () {
       // ============================================================
-      // 1. LIVE NEW YEAR 2027 COUNTDOWN (IST: +05:30)
+      // 0. PARTY POPPER CONFETTI ENGINE
+      // ============================================================
+      const popperCanvas = document.getElementById('popperCanvas');
+      const pCtx = popperCanvas.getContext('2d');
+      let confetti = [];
+      let popperAnimId = null;
+
+      function resizePopperCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        popperCanvas.width = window.innerWidth * dpr;
+        popperCanvas.height = window.innerHeight * dpr;
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnPopperBurst(originX, originY, baseAngle, count) {
+        const colors = ['#f5c97a', '#ff8fa3', '#fdf6ec', '#a8d1ff', '#ffd166', '#ff5d8f'];
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * 0.95;
+          const angle = baseAngle + spread;
+          const speed = 7 + Math.random() * 14;
+          const isRibbon = Math.random() > 0.35;
+          confetti.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.24 + Math.random() * 0.14,
+            drag: 0.982,
+            w: isRibbon ? 5 + Math.random() * 6 : 4 + Math.random() * 4,
+            h: isRibbon ? 11 + Math.random() * 8 : 4 + Math.random() * 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.28,
+            alpha: 1,
+            decay: 0.0045 + Math.random() * 0.004,
+            isRibbon,
+          });
+        }
+      }
+
+      function animatePoppers() {
+        pCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.vx *= c.drag;
+          c.vy = c.vy * c.drag + c.gravity;
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rotation += c.rotSpeed;
+          c.alpha -= c.decay;
+
+          if (c.alpha <= 0 || c.y > window.innerHeight + 40) {
+            confetti.splice(i, 1);
+            continue;
+          }
+
+          pCtx.save();
+          pCtx.globalAlpha = Math.max(0, c.alpha);
+          pCtx.translate(c.x, c.y);
+          pCtx.rotate(c.rotation);
+          pCtx.fillStyle = c.color;
+          if (c.isRibbon) {
+            pCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          } else {
+            pCtx.beginPath();
+            pCtx.arc(0, 0, c.w / 2, 0, Math.PI * 2);
+            pCtx.fill();
+          }
+          pCtx.restore();
+        }
+
+        if (confetti.length > 0) {
+          popperAnimId = requestAnimationFrame(animatePoppers);
+        } else {
+          popperAnimId = null;
+          pCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
+
+      function firePartyPoppers() {
+        resizePopperCanvas();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        // First wave: bottom-left and bottom-right poppers
+        spawnPopperBurst(0, h * 0.92, -Math.PI * 0.32, 70);
+        spawnPopperBurst(w, h * 0.92, -Math.PI * 0.68, 70);
+
+        // Second wave: celebratory follow-up burst
+        setTimeout(() => {
+          spawnPopperBurst(w * 0.12, h * 0.95, -Math.PI * 0.38, 45);
+          spawnPopperBurst(w * 0.88, h * 0.95, -Math.PI * 0.62, 45);
+          if (!popperAnimId) popperAnimId = requestAnimationFrame(animatePoppers);
+        }, 380);
+
+        if (!popperAnimId) popperAnimId = requestAnimationFrame(animatePoppers);
+      }
+
+      window.addEventListener('resize', resizePopperCanvas);
+
+      // ============================================================
+      // 1. LIVE NEW YEAR 2027 COUNTDOWN + LOCK MANAGER (IST: +05:30)
       // ============================================================
       const targetTime = new Date('2027-01-01T00:00:00+05:30').getTime();
       const countdownText = document.getElementById('countdownText');
+      const lockScreen = document.getElementById('lockScreen');
+      const lockHours = document.getElementById('lockHours');
+      const lockMinutes = document.getElementById('lockMinutes');
+      const lockSeconds = document.getElementById('lockSeconds');
+      const mainApp = document.getElementById('mainApp');
+
+      const previewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+      let isUnlocked = false;
+      let countdownTimer = null;
+
+      function unlockWithPoppers() {
+        if (isUnlocked) return;
+        isUnlocked = true;
+        if (countdownTimer) clearInterval(countdownTimer);
+
+        countdownText.textContent = 'Happy New Year 2027! 🎉✨';
+        firePartyPoppers();
+
+        lockScreen.classList.add('lock-exit');
+        document.body.classList.remove('locked');
+        mainApp.classList.remove('opacity-0', 'pointer-events-none');
+
+        setTimeout(() => {
+          lockScreen.classList.add('hidden');
+          resizeCanvas();
+          resetOrbs();
+        }, 720);
+      }
+
+      // Expose helper for quick manual testing in DevTools console
+      window.unlockWithPoppers = unlockWithPoppers;
 
       function updateCountdown() {
+        if (previewMode) {
+          unlockWithPoppers();
+          return;
+        }
+
         const now = Date.now();
         const diff = targetTime - now;
 
         if (diff <= 0) {
-          countdownText.textContent = 'Happy New Year 2027! ✨';
+          unlockWithPoppers();
           return;
         }
 
         const totalSeconds = Math.floor(diff / 1000);
         const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const hours = Math.floor(totalSeconds / 3600);
+        const remHours = Math.floor((totalSeconds % 86400) / 3600);
         const minutes = Math.floor((totalSeconds % 3600) / 60);
         const seconds = totalSeconds % 60;
 
         const pad = (n) => String(n).padStart(2, '0');
+
+        lockHours.textContent = pad(hours);
+        lockMinutes.textContent = pad(minutes);
+        lockSeconds.textContent = pad(seconds);
+
         if (days > 0) {
-          countdownText.textContent = `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
+          countdownText.textContent = `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
         } else {
-          countdownText.textContent = `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
+          countdownText.textContent = `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
         }
       }
 
       updateCountdown();
-      setInterval(updateCountdown, 1000);
+      countdownTimer = setInterval(updateCountdown, 1000);
 
       // ============================================================
       // 2. TIMELINE DATA & INTERACTION
@@ -485,7 +695,7 @@
       }
 
       function onPointerDown(e) {
-        if (collided) return;
+        if (!isUnlocked || collided) return;
         const pos = getPointerPos(e);
         const dHer = Math.hypot(pos.x - orbHer.x, pos.y - orbHer.y);
         const dMe = Math.hypot(pos.x - orbMe.x, pos.y - orbMe.y);
@@ -502,7 +712,7 @@
       }
 
       function onPointerMove(e) {
-        if (!draggingOrb || collided) return;
+        if (!isUnlocked || !draggingOrb || collided) return;
         if (e.cancelable) e.preventDefault();
         const pos = getPointerPos(e);
         draggingOrb.x = Math.min(Math.max(pos.x + pointerOffset.x, 36), width - 36);
@@ -522,9 +732,8 @@
       window.addEventListener('touchend', onPointerUp);
 
       bringBtn.addEventListener('click', () => {
-        if (!collided) {
-          autoAttract = true;
-        }
+        if (!isUnlocked || collided) return;
+        autoAttract = true;
       });
 
       replayBtn.addEventListener('click', () => {
@@ -715,6 +924,7 @@
 
       window.addEventListener('resize', resizeCanvas);
       window.onload = function () {
+        resizePopperCanvas();
         resizeCanvas();
         resetOrbs();
         requestAnimationFrame(animate);
