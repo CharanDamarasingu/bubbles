@@ -73,7 +73,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 60;
     }
 
     /* Smooth transitions between stages */
@@ -137,15 +137,15 @@
     }
   </style>
 </head>
-<body class="bg-ambient min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
+<body class="bg-ambient locked min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
 
   <!-- Full-screen Party Popper + Polaroid Photo Overlay -->
   <canvas id="popperCanvas"></canvas>
 
-  <!-- LOCK SCREEN OVERLAY (Temporarily bypassed for previewing) -->
+  <!-- LOCK SCREEN OVERLAY (Blocks everything until 12:00 AM IST, Jan 1, 2027) -->
   <div
     id="lockScreen"
-    class="hidden fixed inset-0 z-50 flex-col items-center justify-center px-6 text-center bg-midnight/95 backdrop-blur-xl transition-all duration-700"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center bg-midnight/95 backdrop-blur-xl transition-all duration-700"
   >
     <div class="w-full max-w-md rounded-3xl bg-nightcard/90 border border-gold/25 p-8 sm:p-10 shadow-2xl shadow-black/60">
       <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gold/10 border border-gold/30 text-gold text-xl mb-5">
@@ -197,7 +197,7 @@
   </header>
 
   <!-- Main Content Container -->
-  <main id="mainApp" class="w-full max-w-xl flex flex-col items-center relative z-10 transition-opacity duration-700">
+  <main id="mainApp" class="w-full max-w-xl flex flex-col items-center relative z-10 opacity-0 pointer-events-none transition-opacity duration-700">
 
     <!-- STAGE 1: Interactive HTML5 Canvas Touch Moment -->
     <section id="stage1" class="w-full flex flex-col items-center transition-all duration-700">
@@ -314,7 +314,6 @@
       let confetti = [];
       let popperAnimId = null;
       let ambientPhotosActive = false;
-      let ambientPhotoClock = 0;
 
       const photoUrls = [
         'photos/1.jpg',
@@ -392,7 +391,6 @@
 
       function startAmbientPhotos() {
         if (!loadedPhotos.length) {
-          // Images may still be loading; retry briefly without blocking the page.
           setTimeout(startAmbientPhotos, 700);
           return;
         }
@@ -515,7 +513,7 @@
       window.addEventListener('resize', resizePopperCanvas);
 
       // ============================================================
-      // 1. LIVE NEW YEAR 2027 COUNTDOWN + TEMP PREVIEW UNLOCK
+      // 1. LIVE NEW YEAR 2027 COUNTDOWN + LOCK MANAGER (IST: +05:30)
       // ============================================================
       const targetTime = new Date('2027-01-01T00:00:00+05:30').getTime();
       const countdownText = document.getElementById('countdownText');
@@ -526,16 +524,16 @@
       const mainApp = document.getElementById('mainApp');
       const testPoppersBtn = document.getElementById('testPoppersBtn');
 
-      // Flip back to false before midnight to re-enable the lock
-      const previewMode = false;
-      let isUnlocked = previewMode;
+      const previewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+      let isUnlocked = false;
       let countdownTimer = null;
 
       function unlockWithPoppers() {
+        if (isUnlocked) return;
         isUnlocked = true;
         if (countdownTimer) clearInterval(countdownTimer);
 
-        countdownText.textContent = 'Preview Mode Unlocked · 2027 ✨';
+        countdownText.textContent = 'Happy New Year 2027! 🎉✨';
         firePartyPoppers();
 
         lockScreen.classList.add('lock-exit');
@@ -553,8 +551,18 @@
       testPoppersBtn.addEventListener('click', firePartyPoppers);
 
       function updateCountdown() {
+        if (previewMode) {
+          unlockWithPoppers();
+          return;
+        }
+
         const now = Date.now();
-        const diff = Math.max(0, targetTime - now);
+        const diff = targetTime - now;
+
+        if (diff <= 0) {
+          unlockWithPoppers();
+          return;
+        }
 
         const totalSeconds = Math.floor(diff / 1000);
         const days = Math.floor(totalSeconds / 86400);
@@ -568,16 +576,10 @@
         lockMinutes.textContent = pad(minutes);
         lockSeconds.textContent = pad(seconds);
 
-        if (previewMode) {
-          const timeLabel = days > 0
-            ? `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s`
-            : `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s`;
-          countdownText.textContent = `Preview (Unlocked) · ${timeLabel} to 2027`;
-          return;
-        }
-
-        if (diff <= 0) {
-          unlockWithPoppers();
+        if (days > 0) {
+          countdownText.textContent = `${days}d ${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
+        } else {
+          countdownText.textContent = `${pad(remHours)}h ${pad(minutes)}m ${pad(seconds)}s until 2027`;
         }
       }
 
@@ -847,8 +849,6 @@
         draggingOrb = null;
         autoAttract = false;
 
-        // The photo/confetti celebration belongs to the actual story reveal,
-        // not just the preview/test button.
         firePartyPoppers();
         startAmbientPhotos();
 
@@ -906,9 +906,11 @@
         ctx.fillStyle = '#fdf6ec';
         ctx.fillText(orb.title, orb.x, orb.y + orb.r + 19);
 
-        ctx.font = '400 11px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(253, 246, 236, 0.58)';
-        if (orb.sub) ctx.fillText(orb.sub, orb.x, orb.y + orb.r + 34);
+        if (orb.sub) {
+          ctx.font = '400 11px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(253, 246, 236, 0.58)';
+          ctx.fillText(orb.sub, orb.x, orb.y + orb.r + 34);
+        }
       }
 
       function animate(time) {
@@ -979,59 +981,4 @@
           const cy = height / 2;
           const mergeGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 64);
           mergeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          mergeGrad.addColorStop(0.35, 'rgba(245, 201, 122, 0.65)');
-          mergeGrad.addColorStop(0.65, 'rgba(255, 143, 163, 0.25)');
-          mergeGrad.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = mergeGrad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 64, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        for (let i = shockwaves.length - 1; i >= 0; i--) {
-          const sw = shockwaves[i];
-          sw.r += (sw.maxR - sw.r) * 0.06 + 1.5;
-          sw.alpha *= 0.94;
-          ctx.strokeStyle = sw.color;
-          ctx.globalAlpha = sw.alpha;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-          if (sw.alpha < 0.02) shockwaves.splice(i, 1);
-        }
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.97;
-          p.vy *= 0.97;
-          p.alpha -= p.decay;
-          if (p.alpha <= 0) {
-            particles.splice(i, 1);
-            continue;
-          }
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-
-        requestAnimationFrame(animate);
-      }
-
-      window.addEventListener('resize', resizeCanvas);
-      window.onload = function () {
-        resizePopperCanvas();
-        resizeCanvas();
-        resetOrbs();
-        requestAnimationFrame(animate);
-      };
-    })();
-  </script>
-</body>
-</html>
+          mergeGrad.addColorStop(0.35, 'rgba(245, 20
