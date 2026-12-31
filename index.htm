@@ -141,7 +141,7 @@
           Drag us together
         </h1>
         <p id="delayCounter" class="mt-2 text-sm text-cream/70 transition-colors duration-300">
-          1.5 years of missing the obvious...
+          2.5 years in class, 6 months to finally catch on...
         </p>
       </div>
 
@@ -151,7 +151,7 @@
 
         <!-- Subtle bottom overlay hint -->
         <div id="canvasHint" class="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[11px] text-cream/45 tracking-wide">
-          Drag either orb with your finger or mouse
+          Drag either orb
         </div>
       </div>
 
@@ -174,13 +174,13 @@
           Same Frequency · New Year 2027
         </p>
         <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cream leading-snug mb-4">
-          Took me 1.5 years to catch up.<br class="hidden sm:block" />
+          Took me way too long to catch up.<br class="hidden sm:block" />
           <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold via-rose to-gold">
-            Glad we hit the same frequency at the exact same time.
+            Glad we both got enough courage to open up at the same time.
           </span>
         </h2>
         <p class="text-sm sm:text-[15px] leading-relaxed text-cream/80 font-light max-w-md mx-auto">
-          We were classmates for almost 2.5 years, and somehow I managed to be completely oblivious for a year and a half—treating you like just a friend while you patiently liked me from day one. Thank you for not giving up on me. Walking into 2027 knowing we finally opened up and confessed together is easily the best thing that ever happened to me.
+          We were in the same class for almost two and a half years, and somehow I was foolish enough not to notice you—and even after meeting a year late, it took me 6 months to realize our feelings for each other. Thank you for not giving up on me. Walking into 2027 knowing we finally opened up and confessed together is easily the best thing that ever happened to me.
         </p>
       </div>
 
@@ -203,21 +203,22 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="text-left">
             <span class="inline-block text-[10px] uppercase tracking-[0.2em] text-rose font-semibold mb-1">
-              Official Apology &amp; New Year Coupon
+              Official Apology &amp; New Year's Promise
             </span>
             <p class="font-serif text-xl sm:text-2xl text-cream leading-snug">
-              Redeemable for 1 date where I actually notice every little detail
+              I am going to love you and only you for my entire life and it's non-negotiable.
             </p>
             <p class="text-xs text-cream/60 mt-1">
-              — starting on time, no 1.5-year delay guaranteed.
+              Bond has been signed by me.
             </p>
           </div>
           <div class="shrink-0 relative flex items-center justify-center">
             <button
               id="claimCouponBtn"
+              aria-label="Accept the New Year promise"
               class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-midnight bg-gold hover:bg-[#f8d493] active:scale-95 transition-all shadow-md shadow-gold/15"
             >
-              Claim for 2027
+              click to accept (you have to btw)
             </button>
             <div
               id="claimedStamp"
@@ -279,16 +280,16 @@
       // ============================================================
       const timelineSteps = [
         {
-          label: '2.5 yrs ago',
-          detail: 'Same classroom. You already had a crush on me; I was just trying to survive lectures.',
+          label: '2.5 yrs in class',
+          detail: 'Same classroom for almost 2.5 years—you already liked me, and I somehow missed it.',
         },
         {
-          label: '1.5 yrs in',
-          detail: 'I finally looked up, noticed you, and thought, "Hey, we should talk more!"',
+          label: '1 yr late meet',
+          detail: 'Even after we properly met a year late, I still took 6 months to realize our feelings.',
         },
         {
           label: 'Friendzone',
-          detail: 'You were dropping hints. I was calling you "bro" and treating you like just a friend.',
+          detail: 'You were dropping hints. I was treating you like just a friend.',
         },
         {
           label: 'Same-time Confession',
@@ -296,7 +297,7 @@
         },
         {
           label: '2027',
-          detail: 'No more delays. Just you, me, and a whole year of finally getting the timing right.',
+          detail: 'No more delays. Walking into 2027 on the same frequency—and only you, non-negotiable.',
         },
       ];
 
@@ -335,7 +336,6 @@
         claimedStamp.classList.remove('hidden');
         claimedStamp.classList.add('stamp-active');
 
-        // Spawn tiny sparkle dots
         const rect = couponCard.getBoundingClientRect();
         const originX = e.clientX ? e.clientX - rect.left : rect.width * 0.8;
         const originY = e.clientY ? e.clientY - rect.top : rect.height * 0.5;
@@ -396,7 +396,7 @@
         color: '#ff8fa3',
         glow: 'rgba(255, 143, 163, 0.55)',
         title: 'Her',
-        sub: 'Liked me from Day 1',
+        sub: 'Liked me from the start',
       };
 
       const orbMe = {
@@ -409,7 +409,7 @@
         color: '#a8d1ff',
         glow: 'rgba(168, 209, 255, 0.5)',
         title: 'Me',
-        sub: 'Oblivious for 1.5 yrs',
+        sub: '2.5 yrs in class, 6-mo delay',
       };
 
       function initStars() {
@@ -450,7 +450,7 @@
 
         initialDistance = Math.hypot(orbMe.x - orbHer.x, orbMe.y - orbHer.y) || 200;
 
-        delayCounter.textContent = '1.5 years of missing the obvious...';
+        delayCounter.textContent = '2.5 years in class, 6 months to finally catch on...';
         delayCounter.className = 'mt-2 text-sm text-cream/70 transition-colors duration-300';
         canvasHint.textContent = 'Drag either orb with your finger or mouse';
         bringBtn.classList.remove('opacity-0', 'pointer-events-none');
@@ -497,7 +497,6 @@
           draggingOrb = orbMe;
           pointerOffset = { x: orbMe.x - pos.x, y: orbMe.y - pos.y };
         } else {
-          // Tapping anywhere gently pulls both orbs together
           autoAttract = true;
         }
       }
@@ -542,16 +541,14 @@
         draggingOrb = null;
         autoAttract = false;
 
-        delayCounter.textContent = '0.0 seconds — Same frequency! ✨';
+        delayCounter.textContent = 'Confessed at the same time — finally synced! ✨';
         delayCounter.className = 'mt-2 text-sm font-medium text-gold transition-colors duration-300';
         canvasHint.textContent = '';
         bringBtn.classList.add('opacity-0', 'pointer-events-none');
 
-        // Golden-rose shockwaves
         shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(width, height) * 0.72, alpha: 0.9, color: '#f5c97a' });
         shockwaves.push({ x: cx, y: cy, r: 4, maxR: Math.max(width, height) * 0.52, alpha: 0.75, color: '#ff8fa3' });
 
-        // Floating spark burst
         const palette = ['#f5c97a', '#ff8fa3', '#fdf6ec', '#ffd6e0'];
         for (let i = 0; i < 65; i++) {
           const angle = Math.random() * Math.PI * 2;
@@ -568,7 +565,6 @@
           });
         }
 
-        // Smooth transition to Stage 2
         revealTimeout = setTimeout(() => {
           stage1.classList.add('hidden');
           stage2.classList.remove('hidden');
@@ -577,7 +573,6 @@
       }
 
       function drawOrb(orb) {
-        // Outer glow
         const grad = ctx.createRadialGradient(orb.x, orb.y, 4, orb.x, orb.y, orb.r * 2.4);
         grad.addColorStop(0, orb.glow);
         grad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -586,7 +581,6 @@
         ctx.arc(orb.x, orb.y, orb.r * 2.4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Core
         const coreGrad = ctx.createRadialGradient(orb.x - 6, orb.y - 6, 3, orb.x, orb.y, orb.r);
         coreGrad.addColorStop(0, '#ffffff');
         coreGrad.addColorStop(0.55, orb.color);
@@ -596,7 +590,6 @@
         ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Labels
         ctx.textAlign = 'center';
         ctx.font = '600 13px Inter, sans-serif';
         ctx.fillStyle = '#fdf6ec';
@@ -610,7 +603,6 @@
       function animate(time) {
         ctx.clearRect(0, 0, width, height);
 
-        // Starry classroom sky
         stars.forEach((s) => {
           const twinkle = s.alpha + Math.sin(time * 0.0018 + s.phase) * 0.18;
           ctx.fillStyle = `rgba(253, 246, 236, ${Math.max(0.08, twinkle)})`;
@@ -620,7 +612,6 @@
         });
 
         if (!collided) {
-          // Gentle drift
           if (draggingOrb !== orbHer) {
             orbHer.x += orbHer.vx;
             orbHer.y += orbHer.vy;
@@ -645,7 +636,6 @@
 
           const dist = Math.hypot(orbMe.x - orbHer.x, orbMe.y - orbHer.y);
 
-          // Connecting dashed thread as they get closer
           if (dist < initialDistance * 0.92) {
             const lineAlpha = Math.max(0.06, 1 - dist / initialDistance) * 0.6;
             ctx.save();
@@ -659,24 +649,21 @@
             ctx.restore();
           }
 
-          // Dynamic delay counter
           const progress = Math.min(1, Math.max(0, (dist - (orbHer.r + orbMe.r)) / (initialDistance - (orbHer.r + orbMe.r))));
-          const yearsLeft = (progress * 1.5).toFixed(2);
+          const monthsLeft = (progress * 6).toFixed(1);
           if (progress < 0.15) {
             delayCounter.textContent = 'Almost there... finally catching on!';
           } else {
-            delayCounter.textContent = `${yearsLeft} years of missing the obvious...`;
+            delayCounter.textContent = `${monthsLeft} months of realizing what was right in front of me...`;
           }
 
           drawOrb(orbHer);
           drawOrb(orbMe);
 
-          // Collision check
           if (dist <= orbHer.r + orbMe.r - 4) {
             triggerCollision((orbHer.x + orbMe.x) / 2, (orbHer.y + orbMe.y) / 2);
           }
         } else {
-          // Draw glowing merged center
           const cx = width / 2;
           const cy = height / 2;
           const mergeGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 64);
@@ -690,7 +677,6 @@
           ctx.fill();
         }
 
-        // Shockwaves
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
           sw.r += (sw.maxR - sw.r) * 0.06 + 1.5;
@@ -705,7 +691,6 @@
           if (sw.alpha < 0.02) shockwaves.splice(i, 1);
         }
 
-        // Spark particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;
