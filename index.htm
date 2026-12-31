@@ -139,7 +139,7 @@
 </head>
 <body class="bg-ambient locked min-h-screen flex flex-col items-center justify-start px-4 py-6 sm:py-8 selection:bg-rose/30 selection:text-cream">
 
-  <!-- Full-screen Party Popper Confetti Overlay -->
+  <!-- Full-screen Party Popper + Polaroid Photo Overlay -->
   <canvas id="popperCanvas"></canvas>
 
   <!-- LOCK SCREEN OVERLAY (Blocks everything until 12:00 AM IST, Jan 1, 2027) -->
@@ -310,12 +310,30 @@
   <script>
     (function () {
       // ============================================================
-      // 0. PARTY POPPER CONFETTI ENGINE
+      // 0. PARTY POPPER CONFETTI + 7 POLAROID PHOTOS ENGINE
       // ============================================================
       const popperCanvas = document.getElementById('popperCanvas');
       const pCtx = popperCanvas.getContext('2d');
       let confetti = [];
       let popperAnimId = null;
+
+      // Upload your 7 photos into a "photos" folder in your repo
+      // (or remove "photos/" if you put them right next to index.html)
+      const photoUrls = [
+        'photos/1.jpg',
+        'photos/2.jpg',
+        'photos/3.jpg',
+        'photos/4.jpg',
+        'photos/5.jpg',
+        'photos/6.jpg',
+        'photos/7.jpg',
+      ];
+      const loadedPhotos = [];
+      photoUrls.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+        img.onload = () => loadedPhotos.push(img);
+      });
 
       function resizePopperCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -346,6 +364,31 @@
             alpha: 1,
             decay: 0.0045 + Math.random() * 0.004,
             isRibbon,
+            isPhoto: false,
+          });
+        }
+      }
+
+      function spawnPhotoBurst(originX, originY, baseAngle, count, startIndex) {
+        if (loadedPhotos.length === 0) return;
+        for (let i = 0; i < count; i++) {
+          const angle = baseAngle + (Math.random() - 0.5) * 0.65;
+          const speed = 6 + Math.random() * 7.5;
+          confetti.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.12 + Math.random() * 0.05, // Lighter float so she can see them
+            drag: 0.986,
+            w: 56 + Math.random() * 14, // Polaroid frame width
+            h: 68 + Math.random() * 14, // Polaroid frame height (extra bottom chin)
+            img: loadedPhotos[(startIndex + i) % loadedPhotos.length],
+            rotation: (Math.random() - 0.5) * 0.35,
+            rotSpeed: (Math.random() - 0.5) * 0.032, // Gentle wobble
+            alpha: 1,
+            decay: 0.0024, // Stays on screen longer
+            isPhoto: true,
           });
         }
       }
@@ -362,7 +405,7 @@
           c.rotation += c.rotSpeed;
           c.alpha -= c.decay;
 
-          if (c.alpha <= 0 || c.y > window.innerHeight + 40) {
+          if (c.alpha <= 0 || c.y > window.innerHeight + 120) {
             confetti.splice(i, 1);
             continue;
           }
@@ -371,14 +414,30 @@
           pCtx.globalAlpha = Math.max(0, c.alpha);
           pCtx.translate(c.x, c.y);
           pCtx.rotate(c.rotation);
-          pCtx.fillStyle = c.color;
-          if (c.isRibbon) {
+
+          if (c.isPhoto) {
+            // Crisp white Polaroid frame
+            pCtx.fillStyle = '#fdf6ec';
+            pCtx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+            pCtx.shadowBlur = 12;
+            pCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+            pCtx.shadowBlur = 0;
+
+            // Image inside the frame
+            const pad = 4;
+            const innerW = c.w - pad * 2;
+            const innerH = c.h - pad * 4;
+            pCtx.drawImage(c.img, -c.w / 2 + pad, -c.h / 2 + pad, innerW, innerH);
+          } else if (c.isRibbon) {
+            pCtx.fillStyle = c.color;
             pCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
           } else {
+            pCtx.fillStyle = c.color;
             pCtx.beginPath();
             pCtx.arc(0, 0, c.w / 2, 0, Math.PI * 2);
             pCtx.fill();
           }
+
           pCtx.restore();
         }
 
@@ -395,16 +454,20 @@
         const w = window.innerWidth;
         const h = window.innerHeight;
 
-        // First wave: bottom-left and bottom-right poppers
-        spawnPopperBurst(0, h * 0.92, -Math.PI * 0.32, 70);
-        spawnPopperBurst(w, h * 0.92, -Math.PI * 0.68, 70);
+        // First wave: confetti + first 4 Polaroid photos from left/right poppers
+        spawnPopperBurst(0, h * 0.92, -Math.PI * 0.32, 65);
+        spawnPopperBurst(w, h * 0.92, -Math.PI * 0.68, 65);
+        spawnPhotoBurst(0, h * 0.88, -Math.PI * 0.34, 2, 0);
+        spawnPhotoBurst(w, h * 0.88, -Math.PI * 0.66, 2, 2);
 
-        // Second wave: celebratory follow-up burst
+        // Second wave: follow-up confetti + remaining 3 Polaroid photos
         setTimeout(() => {
-          spawnPopperBurst(w * 0.12, h * 0.95, -Math.PI * 0.38, 45);
-          spawnPopperBurst(w * 0.88, h * 0.95, -Math.PI * 0.62, 45);
+          spawnPopperBurst(w * 0.12, h * 0.95, -Math.PI * 0.38, 40);
+          spawnPopperBurst(w * 0.88, h * 0.95, -Math.PI * 0.62, 40);
+          spawnPhotoBurst(w * 0.15, h * 0.9, -Math.PI * 0.38, 2, 4);
+          spawnPhotoBurst(w * 0.85, h * 0.9, -Math.PI * 0.62, 1, 6);
           if (!popperAnimId) popperAnimId = requestAnimationFrame(animatePoppers);
-        }, 380);
+        }, 420);
 
         if (!popperAnimId) popperAnimId = requestAnimationFrame(animatePoppers);
       }
@@ -445,7 +508,7 @@
         }, 720);
       }
 
-      // Expose helper for quick manual testing in DevTools console
+      // Preview helper: append ?preview=1 to the URL or run window.unlockWithPoppers() in console
       window.unlockWithPoppers = unlockWithPoppers;
 
       function updateCountdown() {
